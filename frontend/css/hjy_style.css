@@ -1,0 +1,196 @@
+/*
+ * 姓名：胡家瑜 | 学号：24001010621 | 时间：2026-11-30 | 大模型：Tencent Hunyuan Hy
+ */
+:root {
+  --hjy_bg: #070b1a;
+  --hjy_text: #eaf1ff;
+  --hjy_muted: #93a4c4;
+  --hjy_cyan: #4de3ff;
+  --hjy_violet: #a77dff;
+  --hjy_card: rgba(18, 27, 52, 0.62);
+  --hjy_border: rgba(135, 168, 235, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--hjy_text);
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(77, 227, 255, 0.16), transparent 60%),
+    radial-gradient(760px 520px at 92% 8%, rgba(167, 125, 255, 0.18), transparent 62%),
+    linear-gradient(180deg, #0a1024 0%, var(--hjy_bg) 70%);
+  overflow-x: hidden;
+}
+
+#hjy_canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hjy_page {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 68px 24px 36px;
+}
+
+.hjy_header { text-align: center; margin-bottom: 54px; }
+
+.hjy_badge {
+  display: inline-block;
+  padding: 7px 18px;
+  border: 1px solid rgba(77, 227, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(77, 227, 255, 0.08);
+  color: var(--hjy_cyan);
+  font-size: 12px;
+  letter-spacing: 0.28em;
+}
+
+.hjy_title {
+  margin: 22px 0 12px;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  background: linear-gradient(100deg, #ffffff 10%, var(--hjy_cyan) 52%, var(--hjy_violet) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hjy_subtitle { margin: 0 0 26px; color: var(--hjy_muted); font-size: 15px; }
+
+.hjy_meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hjy_meta_item {
+  padding: 9px 16px;
+  border: 1px solid var(--hjy_border);
+  border-radius: 12px;
+  background: rgba(15, 23, 45, 0.55);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  color: #dbe6ff;
+}
+
+.hjy_meta_item b { color: var(--hjy_cyan); margin-right: 8px; font-weight: 600; }
+
+.hjy_section_head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hjy_section_head h2 { margin: 0; font-size: 20px; letter-spacing: 0.04em; }
+.hjy_section_head span { color: var(--hjy_muted); font-size: 13px; }
+
+.hjy_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.hjy_card {
+  position: relative;
+  display: block;
+  min-height: 190px;
+  padding: 26px;
+  border: 1px solid var(--hjy_border);
+  border-radius: 20px;
+  background: linear-gradient(150deg, var(--hjy_card), rgba(11, 18, 38, 0.7));
+  backdrop-filter: blur(16px);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: hjy_rise 0.6s ease both;
+}
+
+.hjy_card::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -70% auto;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(77, 227, 255, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.hjy_card:hover,
+.hjy_card:focus-visible {
+  transform: translateY(-6px);
+  border-color: rgba(77, 227, 255, 0.5);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(77, 227, 255, 0.12) inset;
+  outline: none;
+}
+
+.hjy_card_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(77, 227, 255, 0.22), rgba(167, 125, 255, 0.22));
+  color: var(--hjy_cyan);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hjy_card_title { margin: 18px 0 8px; font-size: 18px; }
+.hjy_card_desc { margin: 0 0 22px; color: var(--hjy_muted); font-size: 13px; line-height: 1.7; }
+
+.hjy_card_footer {
+  position: absolute;
+  left: 26px;
+  bottom: 20px;
+  color: #bcd2ff;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.hjy_empty { margin: 18px 2px 0; color: var(--hjy_muted); font-size: 12px; }
+
+.hjy_footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hjy_border);
+  color: var(--hjy_muted);
+  font-size: 12px;
+}
+
+@keyframes hjy_rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .hjy_page { padding: 44px 16px 28px; }
+  .hjy_section_head { display: block; }
+  .hjy_section_head span { display: block; margin-top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hjy_card { animation: none; }
+  .hjy_card:hover { transform: none; }
+}
