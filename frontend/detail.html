@@ -1,0 +1,61 @@
+<!--
+姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4-Pro
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="豆瓣电影 · 电影详情">
+  <title>电影详情 · 豆瓣电影</title>
+  <link rel="stylesheet" href="css/hjy_style.css">
+</head>
+<body data-hjy-page="">
+  <nav class="hjy_nav">
+    <div class="hjy_container hjy_nav_inner">
+      <a class="hjy_logo" href="index.html"><i class="iconfont icon-faxian"></i>豆瓣电影</a>
+      <div class="hjy_nav_menu">
+        <a href="index.html" data-hjy-nav="index">首页</a>
+        <a href="list.html" data-hjy-nav="list">电影</a>
+        <a href="top250.html" data-hjy-nav="top250">榜单</a>
+        <a href="profile.html" data-hjy-nav="profile">我的</a>
+      </div>
+      <form class="hjy_nav_search" onsubmit="hjy_goSearch(event)">
+        <input type="text" id="hjy_nav_kw" placeholder="搜索电影、导演、演员">
+        <button type="submit"><i class="iconfont icon-sousuo"></i></button>
+      </form>
+      <div class="hjy_nav_user" id="hjy_nav_user"></div>
+    </div>
+  </nav>
+
+  <div class="hjy_container">
+    <div class="hjy_detail_layout">
+      <div class="hjy_detail_main" id="hjy_detail_main"></div>
+      <aside class="hjy_ai_sidebar">
+        <h3><i class="iconfont icon-xiaoxi"></i>AI 影评助手</h3>
+        <div class="hjy_ai_summary" id="hjy_ai_summary">正在生成推荐语…</div>
+        <div class="hjy_ai_chat_log" id="hjy_ai_chat_log"></div>
+        <div class="hjy_ai_input">
+          <input type="text" id="hjy_ai_question" placeholder="问问这部电影…">
+          <button class="hjy_btn hjy_btn_sm" id="hjy_ai_send">发送</button>
+        </div>
+        <div class="hjy_section" style="margin:20px 0 0;">
+          <div class="hjy_section_head"><h2 style="font-size:16px;">相关推荐</h2></div>
+          <div id="hjy_related"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="hjy_footer">
+    <div class="hjy_container hjy_footer_inner">
+      <span>豆瓣电影 · 模仿与制作</span>
+      <span>胡家瑜 · 24001010621</span>
+      <span>GET /api/movie/detail?id=</span>
+    </div>
+  </footer>
+
+  <script src="js/hjy_common.js"></script>
+  <script src="js/hjy_detail.js"></script>
+</body>
+</html>

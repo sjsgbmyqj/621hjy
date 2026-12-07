@@ -1,0 +1,115 @@
+<!--
+姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4-Pro
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="豆瓣电影 · 管理后台">
+  <title>管理后台 · 豆瓣电影</title>
+  <link rel="stylesheet" href="css/hjy_style.css">
+</head>
+<body data-hjy-page="">
+  <nav class="hjy_nav">
+    <div class="hjy_container hjy_nav_inner">
+      <a class="hjy_logo" href="index.html"><i class="iconfont icon-shujuku"></i>管理后台</a>
+      <div class="hjy_nav_menu">
+        <a href="index.html" data-hjy-nav="index">首页</a>
+        <a href="list.html" data-hjy-nav="list">电影</a>
+        <a href="top250.html" data-hjy-nav="top250">榜单</a>
+        <a href="profile.html" data-hjy-nav="profile">我的</a>
+      </div>
+      <div class="hjy_nav_user" id="hjy_nav_user"></div>
+    </div>
+  </nav>
+
+  <div class="hjy_container">
+    <div class="hjy_admin_layout">
+      <aside class="hjy_admin_sidebar">
+        <h3>管理菜单</h3>
+        <div class="hjy_admin_menu">
+          <button class="hjy_active" data-hjy-section="dashboard"><i class="iconfont icon-shouye"></i>仪表盘</button>
+          <button data-hjy-section="movie"><i class="iconfont icon-faxian"></i>电影管理</button>
+          <button data-hjy-section="category"><i class="iconfont icon-bianjisekuai"></i>分类管理</button>
+          <button data-hjy-section="user"><i class="iconfont icon-wode"></i>用户管理</button>
+          <button data-hjy-section="comment"><i class="iconfont icon-pinglun"></i>评论管理</button>
+        </div>
+      </aside>
+
+      <main class="hjy_admin_content">
+        <!-- 仪表盘 -->
+        <section class="hjy_admin_section hjy_active" id="hjy_section_dashboard">
+          <div class="hjy_stat_cards" id="hjy_stat_cards"></div>
+          <div class="hjy_chart_grid">
+            <div class="hjy_chart" id="hjy_chart_category"></div>
+            <div class="hjy_chart" id="hjy_chart_week"></div>
+          </div>
+        </section>
+
+        <!-- 电影管理 -->
+        <section class="hjy_admin_section" id="hjy_section_movie">
+          <div class="hjy_toolbar">
+            <input class="hjy_input" id="hjy_movie_kw" placeholder="搜索标题/导演">
+            <button class="hjy_btn hjy_btn_sm" id="hjy_movie_search_btn">搜索</button>
+            <button class="hjy_btn hjy_btn_sm" id="hjy_movie_add_btn">+ 新增电影</button>
+          </div>
+          <div id="hjy_movie_table"></div>
+          <div class="hjy_pagination" id="hjy_movie_pagination"></div>
+        </section>
+
+        <!-- 分类管理 -->
+        <section class="hjy_admin_section" id="hjy_section_category">
+          <div class="hjy_toolbar">
+            <input class="hjy_input" id="hjy_category_kw" placeholder="搜索分类名">
+            <button class="hjy_btn hjy_btn_sm" id="hjy_category_search_btn">搜索</button>
+            <button class="hjy_btn hjy_btn_sm" id="hjy_category_add_btn">+ 新增分类</button>
+          </div>
+          <div id="hjy_category_table"></div>
+          <div class="hjy_pagination" id="hjy_category_pagination"></div>
+        </section>
+
+        <!-- 用户管理 -->
+        <section class="hjy_admin_section" id="hjy_section_user">
+          <div class="hjy_toolbar">
+            <input class="hjy_input" id="hjy_user_kw" placeholder="搜索用户名/邮箱">
+            <button class="hjy_btn hjy_btn_sm" id="hjy_user_search_btn">搜索</button>
+          </div>
+          <div id="hjy_user_table"></div>
+          <div class="hjy_pagination" id="hjy_user_pagination"></div>
+        </section>
+
+        <!-- 评论管理 -->
+        <section class="hjy_admin_section" id="hjy_section_comment">
+          <div class="hjy_toolbar">
+            <input class="hjy_input" id="hjy_comment_kw" placeholder="搜索评论内容">
+            <button class="hjy_btn hjy_btn_sm" id="hjy_comment_search_btn">搜索</button>
+          </div>
+          <div id="hjy_comment_table"></div>
+          <div class="hjy_pagination" id="hjy_comment_pagination"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="hjy_modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:14px;padding:28px;width:520px;max-width:92vw;max-height:88vh;overflow:auto;">
+      <h3 id="hjy_modal_title" style="margin:0 0 16px;">表单</h3>
+      <form class="hjy_form" id="hjy_modal_form"></form>
+    </div>
+  </div>
+
+  <footer class="hjy_footer">
+    <div class="hjy_container hjy_footer_inner">
+      <span>豆瓣电影 · 管理后台</span>
+      <span>胡家瑜 · 24001010621</span>
+      <span>鉴权：Bearer Token</span>
+    </div>
+  </footer>
+
+  <script src="js/echarts.min.js"></script>
+  <script src="js/hjy_common.js"></script>
+  <script src="js/hjy_admin.js"></script>
+</body>
+</html>

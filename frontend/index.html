@@ -1,55 +1,79 @@
 <!--
-姓名：胡家瑜 | 学号：24001010621 | 时间：2026-11-30 | 大模型：Tencent Hunyuan Hy
+姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4-Pro
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="胡家瑜的全栈项目页面导航">
-  <title>胡家瑜 · 全栈项目导航</title>
+  <meta name="description" content="豆瓣电影网站——发现好电影">
+  <title>豆瓣电影 · 发现好电影</title>
   <link rel="stylesheet" href="css/hjy_style.css">
 </head>
-<body>
-  <canvas id="hjy_canvas" aria-hidden="true"></canvas>
-
-  <div class="hjy_page">
-    <header class="hjy_header">
-      <div class="hjy_badge">H J Y · W E B</div>
-      <h1 class="hjy_title">胡家瑜 · 全栈项目实践</h1>
-      <p class="hjy_subtitle">原生前端 + Node.js 后端 + MySQL 数据库</p>
-      <div class="hjy_meta">
-        <span class="hjy_meta_item"><b>姓名</b> 胡家瑜</span>
-        <span class="hjy_meta_item"><b>学号</b> 24001010621</span>
-        <span class="hjy_meta_item"><b>项目名称</b> 胡家瑜全栈项目实践</span>
-        <span class="hjy_meta_item"><b>项目类别</b> 自选</span>
+<body data-hjy-page="index">
+  <nav class="hjy_nav">
+    <div class="hjy_container hjy_nav_inner">
+      <a class="hjy_logo" href="index.html"><i class="iconfont icon-faxian"></i>豆瓣电影</a>
+      <div class="hjy_nav_menu">
+        <a href="index.html" data-hjy-nav="index">首页</a>
+        <a href="list.html" data-hjy-nav="list">电影</a>
+        <a href="top250.html" data-hjy-nav="top250">榜单</a>
+        <a href="profile.html" data-hjy-nav="profile">我的</a>
       </div>
-    </header>
+      <form class="hjy_nav_search" onsubmit="hjy_goSearch(event)">
+        <input type="text" id="hjy_nav_kw" placeholder="搜索电影、导演、演员">
+        <button type="submit"><i class="iconfont icon-sousuo"></i></button>
+      </form>
+      <div class="hjy_nav_user" id="hjy_nav_user"></div>
+    </div>
+  </nav>
 
-    <main class="hjy_main">
-      <section class="hjy_section">
-        <div class="hjy_section_head">
-          <h2>页面导航</h2>
-          <span>已完成的 HTML 页面将在这里持续追加</span>
-        </div>
-        <div class="hjy_grid">
-          <a class="hjy_card" href="./index.html">
-            <span class="hjy_card_icon">01</span>
-            <h3 class="hjy_card_title">项目首页</h3>
-            <p class="hjy_card_desc">项目信息与全部页面入口，带 canvas 粒子背景动画。</p>
-            <span class="hjy_card_footer">index.html <span aria-hidden="true">↗</span></span>
-          </a>
-        </div>
-        <p class="hjy_empty">当前已完成 1 个页面；后续新增页面时，请在此处追加卡片链接。</p>
-      </section>
-    </main>
+  <div class="hjy_container">
+    <!-- 轮播图 -->
+    <section class="hjy_hero">
+      <div class="hjy_carousel" id="hjy_carousel">
+        <div class="hjy_carousel_track" id="hjy_carousel_track"></div>
+        <div class="hjy_carousel_dots" id="hjy_carousel_dots"></div>
+      </div>
+    </section>
 
-    <footer class="hjy_footer">
-      <span>胡家瑜 · 24001010621</span>
-      <span>Node.js + Express · 端口 9621</span>
-    </footer>
+    <!-- 正在热映 -->
+    <section class="hjy_section">
+      <div class="hjy_section_head">
+        <h2><i class="iconfont icon-remen"></i>正在热映</h2>
+        <a href="list.html">查看全部 ›</a>
+      </div>
+      <div class="hjy_movie_grid" id="hjy_hot_grid"></div>
+    </section>
+
+    <!-- 为你推荐 -->
+    <section class="hjy_section">
+      <div class="hjy_section_head">
+        <h2><i class="iconfont icon-faxian"></i>为你推荐</h2>
+        <span style="color:var(--hjy_muted);font-size:13px;">基于混合推荐算法</span>
+      </div>
+      <div class="hjy_movie_grid" id="hjy_recommend_grid"></div>
+    </section>
+
+    <!-- 高分榜单 -->
+    <section class="hjy_section">
+      <div class="hjy_section_head">
+        <h2><i class="iconfont icon-lishi"></i>豆瓣高分</h2>
+        <a href="top250.html">完整榜单 ›</a>
+      </div>
+      <div class="hjy_movie_grid" id="hjy_top_grid"></div>
+    </section>
   </div>
 
-  <script src="js/hjy_main.js"></script>
+  <footer class="hjy_footer">
+    <div class="hjy_container hjy_footer_inner">
+      <span>豆瓣电影 · 模仿与制作</span>
+      <span>胡家瑜 · 24001010621</span>
+      <span>Node.js + Express · 端口 9621</span>
+    </div>
+  </footer>
+
+  <script src="js/hjy_common.js"></script>
+  <script src="js/hjy_index.js"></script>
 </body>
 </html>

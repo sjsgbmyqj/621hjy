@@ -1,0 +1,57 @@
+<!--
+姓名：胡家瑜 | 学号：24001010621 | 时间：2026-11-30 | 大模型：Tencent Hunyuan Hy
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MySQL 数据库连接测试">
+  <title>数据库连接 · 胡家瑜全栈项目</title>
+  <link rel="stylesheet" href="css/hjy_style.css">
+</head>
+<body>
+  <canvas id="hjy_canvas" aria-hidden="true"></canvas>
+
+  <div class="hjy_page hjy_page_form">
+    <header class="hjy_header">
+      <div class="hjy_badge">M Y S Q L</div>
+      <h1 class="hjy_title">数据库连接测试</h1>
+      <p class="hjy_subtitle">输入 MySQL 用户名与密码，验证后端能否成功连接数据库</p>
+      <div class="hjy_meta">
+        <span class="hjy_meta_item"><b>姓名</b> 胡家瑜</span>
+        <span class="hjy_meta_item"><b>学号</b> 24001010621</span>
+      </div>
+    </header>
+
+    <main class="hjy_main">
+      <section class="hjy_panel">
+        <form id="hjy_database_form" class="hjy_form" novalidate>
+          <label class="hjy_field">
+            <span class="hjy_label">用户名</span>
+            <input id="hjy_dbUser" name="hjy_dbUser" class="hjy_input" type="text" autocomplete="username">
+          </label>
+          <label class="hjy_field">
+            <span class="hjy_label">密码</span>
+            <input id="hjy_dbPassword" name="hjy_dbPassword" class="hjy_input" type="password" autocomplete="current-password">
+          </label>
+          <div class="hjy_form_actions">
+            <button id="hjy_connectButton" class="hjy_button" type="submit">连接数据库</button>
+            <a class="hjy_back" href="./index.html">返回首页</a>
+          </div>
+        </form>
+        <p class="hjy_note">默认账号来自后端 <code>.env</code> 配置，连接结果会显示在下方及浏览器控制台。</p>
+        <div id="hjy_result" class="hjy_result" role="status" aria-live="polite" hidden></div>
+      </section>
+    </main>
+
+    <footer class="hjy_footer">
+      <span>胡家瑜 · 24001010621</span>
+      <span>POST /api/database/connect</span>
+    </footer>
+  </div>
+
+  <script src="js/hjy_main.js"></script>
+  <script src="js/hjy_database.js"></script>
+</body>
+</html>

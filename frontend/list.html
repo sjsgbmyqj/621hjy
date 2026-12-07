@@ -1,0 +1,65 @@
+<!--
+姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4-Pro
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="豆瓣电影 · 电影列表">
+  <title>电影列表 · 豆瓣电影</title>
+  <link rel="stylesheet" href="css/hjy_style.css">
+</head>
+<body data-hjy-page="list">
+  <nav class="hjy_nav">
+    <div class="hjy_container hjy_nav_inner">
+      <a class="hjy_logo" href="index.html"><i class="iconfont icon-faxian"></i>豆瓣电影</a>
+      <div class="hjy_nav_menu">
+        <a href="index.html" data-hjy-nav="index">首页</a>
+        <a href="list.html" data-hjy-nav="list">电影</a>
+        <a href="top250.html" data-hjy-nav="top250">榜单</a>
+        <a href="profile.html" data-hjy-nav="profile">我的</a>
+      </div>
+      <form class="hjy_nav_search" onsubmit="hjy_goSearch(event)">
+        <input type="text" id="hjy_nav_kw" placeholder="搜索电影、导演、演员">
+        <button type="submit"><i class="iconfont icon-sousuo"></i></button>
+      </form>
+      <div class="hjy_nav_user" id="hjy_nav_user"></div>
+    </div>
+  </nav>
+
+  <div class="hjy_container">
+    <section class="hjy_section" style="margin-top:24px;">
+      <div class="hjy_section_head">
+        <h2><i class="iconfont icon-faxian"></i>全部电影</h2>
+      </div>
+      <div class="hjy_tabs" id="hjy_category_tabs">
+        <button class="hjy_tab hjy_active" data-hjy-cat="0">全部</button>
+      </div>
+      <div class="hjy_tabs" style="margin-top:12px;" id="hjy_sort_tabs">
+        <button class="hjy_tab hjy_active" data-hjy-sort="rating">按评分</button>
+        <button class="hjy_tab" data-hjy-sort="latest">按最新</button>
+        <button class="hjy_tab" data-hjy-sort="hot">按热度</button>
+      </div>
+    </section>
+
+    <section class="hjy_section">
+      <div class="hjy_movie_grid" id="hjy_movie_grid"></div>
+      <div id="hjy_empty" class="hjy_empty_tip" style="display:none;">暂无电影数据</div>
+    </section>
+
+    <div class="hjy_pagination" id="hjy_pagination"></div>
+  </div>
+
+  <footer class="hjy_footer">
+    <div class="hjy_container hjy_footer_inner">
+      <span>豆瓣电影 · 模仿与制作</span>
+      <span>胡家瑜 · 24001010621</span>
+      <span>GET /api/movie/list</span>
+    </div>
+  </footer>
+
+  <script src="js/hjy_common.js"></script>
+  <script src="js/hjy_list.js"></script>
+</body>
+</html>
