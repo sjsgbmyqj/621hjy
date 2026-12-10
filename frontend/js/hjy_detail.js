@@ -23,7 +23,7 @@
     document.title = m.hjy_title + ' · 豆瓣电影';
     document.getElementById('hjy_detail_main').innerHTML =
       '<div class="hjy_detail_top">' +
-      '<img class="hjy_detail_poster" src="' + (m.hjy_cover_image || 'images/hjy_poster_1.svg') + '" alt="' + hjy.esc(m.hjy_title) + '">' +
+      hjy.poster(m, 'hjy_detail_poster') +
       '<div class="hjy_detail_info">' +
       '<h1>' + hjy.esc(m.hjy_title) + '</h1>' +
       '<div class="hjy_detail_sub">' + hjy.esc(m.hjy_original_title || '') + '（' + hjy.esc(m.hjy_release_date ? m.hjy_release_date.slice(0, 10) : '') + '）</div>' +
@@ -102,7 +102,7 @@
     document.getElementById('hjy_related').innerHTML =
       hjy_list.map((m) =>
         '<a class="hjy_rank_item" href="detail.html?id=' + m.hjy_id + '" style="padding:8px;margin-bottom:6px;">' +
-        '<img class="hjy_rank_poster" src="' + (m.hjy_cover_image || 'images/hjy_poster_1.svg') + '">' +
+        hjy.poster(m, 'hjy_rank_poster hjy_poster_sm') +
         '<div class="hjy_rank_info"><h3 style="font-size:14px;">' + hjy.esc(m.hjy_title) + '</h3>' +
         '<p>' + Number(m.hjy_rating).toFixed(1) + ' 分 · ' + hjy.esc(m.hjy_category_name || '') + '</p></div></a>'
       ).join('') || '<div class="hjy_empty_tip">暂无相关推荐</div>';

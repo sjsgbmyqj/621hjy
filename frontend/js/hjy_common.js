@@ -50,9 +50,25 @@
     return html;
   }
 
+  const HJY_GRADIENTS = [
+    ['#1a2a6c', '#b21f1f'], ['#0f2027', '#2c5364'], ['#3a1c71', '#d76d77'],
+    ['#004e92', '#000428'], ['#fc5c7d', '#6a82fb'], ['#f7971e', '#ffd200'],
+    ['#b31217', '#e52d27'], ['#00b4db', '#0083b0']
+  ];
+
+  function hjy_poster(m, cls) {
+    const hjy_g = HJY_GRADIENTS[(Number(m.hjy_id) || 1) % HJY_GRADIENTS.length];
+    const hjy_cover = m.hjy_cover_image || ('images/hjy_poster_' + ((Number(m.hjy_id) % 8) || 1) + '.svg');
+    return '<div class="' + cls + ' hjy_poster" style="background:linear-gradient(150deg,' + hjy_g[0] + ',' + hjy_g[1] + ')">' +
+      '<img class="hjy_poster_img" src="' + hjy_esc(hjy_cover) + '" alt="' + hjy_esc(m.hjy_title) + '" loading="lazy" onerror="this.remove()">' +
+      '<span class="hjy_poster_title">' + hjy_esc(m.hjy_title) + '</span>' +
+      '<span class="hjy_poster_sub">' + hjy_esc(m.hjy_category_name || '') + '</span>' +
+      '</div>';
+  }
+
   function hjy_movieCard(m) {
     return '<a class="hjy_movie_card" href="detail.html?id=' + m.hjy_id + '">' +
-      '<img class="hjy_movie_poster" src="' + (m.hjy_cover_image || 'images/hjy_poster_1.svg') + '" alt="' + hjy_esc(m.hjy_title) + '">' +
+      hjy_poster(m, 'hjy_movie_poster') +
       '<div class="hjy_movie_card_body">' +
       '<h3 class="hjy_movie_title">' + hjy_esc(m.hjy_title) + '</h3>' +
       '<div class="hjy_movie_meta"><span>' + hjy_stars(m.hjy_rating) + '</span>' +
@@ -127,7 +143,7 @@
   window.hjy = {
     getToken: hjy_getToken, setToken: hjy_setToken, clearToken: hjy_clearToken,
     getUser: hjy_getUser, setUser: hjy_setUser,
-    request: hjy_request, esc: hjy_esc, stars: hjy_stars, movieCard: hjy_movieCard,
+    request: hjy_request, esc: hjy_esc, stars: hjy_stars, movieCard: hjy_movieCard, poster: hjy_poster,
     renderNav: hjy_renderNav, toast: hjy_toast, initTotop: hjy_initTotop
   };
 

@@ -5,6 +5,8 @@ node_modules/
 npm-debug.log*
 .DS_Store
 .trae/
+.trae-html-share-packages/
+.screenshots/
 .uploads/
 其他信息.txt
 项目说明.txt

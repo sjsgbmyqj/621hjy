@@ -107,6 +107,14 @@ button { font-family: inherit; }
 .hjy_movie_card_body { padding: 12px 14px 14px; }
 .hjy_movie_title { font-size: 15px; font-weight: 600; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hjy_movie_meta { font-size: 12px; color: var(--hjy_muted); display: flex; align-items: center; justify-content: space-between; }
+.hjy_poster { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 14px; gap: 6px; }
+.hjy_poster_img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+.hjy_poster_title, .hjy_poster_sub { position: relative; z-index: 1; }
+.hjy_poster_title { font-size: 17px; font-weight: 700; line-height: 1.35; text-shadow: 0 1px 5px rgba(0,0,0,.45); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hjy_poster_sub { font-size: 12px; opacity: .92; letter-spacing: 3px; }
+.hjy_poster_sm { padding: 6px; gap: 3px; }
+.hjy_poster_sm .hjy_poster_title { font-size: 11px; -webkit-line-clamp: 2; }
+.hjy_poster_sm .hjy_poster_sub { display: none; }
 
 /* ===== 分类标签（tab） ===== */
 .hjy_tabs { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -279,4 +287,44 @@ button { font-family: inherit; }
   .hjy_chart_grid { grid-template-columns: 1fr; }
   .hjy_detail_top { flex-direction: column; }
   .hjy_nav_search input { width: 110px; }
+}
+
+/* ===== 热门影评入口 ===== */
+.hjy_review_entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border-radius: 16px;
+  background:
+    radial-gradient(600px 200px at 10% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
+    linear-gradient(120deg, var(--hjy_green), var(--hjy_green_dark));
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(0, 112, 60, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hjy_review_entry:hover {
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: 0 22px 44px rgba(0, 112, 60, 0.26);
+}
+.hjy_review_entry_text { display: flex; flex-direction: column; gap: 6px; }
+.hjy_review_entry_title { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; }
+.hjy_review_entry_desc { font-size: 13px; opacity: 0.88; }
+.hjy_review_entry_action {
+  flex: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+  font-weight: 600;
+}
+.hjy_review_entry:hover .hjy_review_entry_action { background: #fff; color: var(--hjy_green_dark); }
+
+@media (max-width: 720px) {
+  .hjy_review_entry { flex-direction: column; align-items: flex-start; }
+  .hjy_review_entry_action { align-self: stretch; text-align: center; }
 }

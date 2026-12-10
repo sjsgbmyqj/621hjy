@@ -11,7 +11,7 @@
     document.getElementById('hjy_rank_list').innerHTML = hjy_list.map((m, i) =>
       '<a class="hjy_rank_item" href="detail.html?id=' + m.hjy_id + '">' +
       '<span class="hjy_rank_no">' + (i + 1) + '</span>' +
-      '<img class="hjy_rank_poster" src="' + (m.hjy_cover_image || 'images/hjy_poster_1.svg') + '" alt="' + hjy.esc(m.hjy_title) + '">' +
+      hjy.poster(m, 'hjy_rank_poster hjy_poster_sm') +
       '<div class="hjy_rank_info"><h3>' + hjy.esc(m.hjy_title) + '</h3>' +
       '<p>' + hjy.esc(m.hjy_director || '') + ' · ' + hjy.esc(m.hjy_region || '') + ' · ' +
       hjy.esc((m.hjy_release_date || '').slice(0, 10)) + '</p></div>' +

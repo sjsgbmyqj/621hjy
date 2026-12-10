@@ -33,7 +33,7 @@
     }
     hjy_box.innerHTML = hjy_list.map((b) =>
       '<a class="hjy_rank_item" href="detail.html?id=' + b.hjy_id + '">' +
-      '<img class="hjy_rank_poster" src="' + (b.hjy_cover_image || 'images/hjy_poster_1.svg') + '">' +
+      hjy.poster(b, 'hjy_rank_poster hjy_poster_sm') +
       '<div class="hjy_rank_info"><h3>' + hjy.esc(b.hjy_title) + '</h3>' +
       '<p>' + hjy.esc(b.hjy_category_name || '') + ' · ' + Number(b.hjy_rating).toFixed(1) + ' 分 · ' +
       hjy.esc((b.hjy_created_at || '').slice(0, 10)) + '</p></div></a>'

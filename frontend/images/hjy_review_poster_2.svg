@@ -1,0 +1,24 @@
+<!-- 姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="140" viewBox="0 0 96 140" role="img" aria-label="泥面人海报">
+  <defs>
+    <linearGradient id="hjy_p2_bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a0f0f"/>
+      <stop offset="0.55" stop-color="#280606"/>
+      <stop offset="1" stop-color="#0b0202"/>
+    </linearGradient>
+    <radialGradient id="hjy_p2_glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#d33a2c" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#d33a2c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="96" height="140" fill="url(#hjy_p2_bg)"/>
+  <circle cx="48" cy="58" r="34" fill="url(#hjy_p2_glow)"/>
+  <g stroke="#8f2222" stroke-width="1" opacity="0.45">
+    <path d="M8 34 L88 22"/>
+    <path d="M6 62 L90 50"/>
+    <path d="M10 92 L86 84"/>
+  </g>
+  <text x="48" y="72" text-anchor="middle" fill="#f6e9e1" font-size="20" font-weight="bold" font-family="Arial, 'Microsoft YaHei', sans-serif" letter-spacing="2">泥面人</text>
+  <text x="48" y="86" text-anchor="middle" fill="#d59a9a" font-size="6" font-family="Arial, sans-serif" letter-spacing="2">CLAYFACE</text>
+  <text x="48" y="126" text-anchor="middle" fill="#fff" font-size="6" font-family="Arial, sans-serif" opacity="0.8">DC</text>
+</svg>

@@ -100,6 +100,39 @@
 - 提示词全文：
 
 ```
+https://movie.douban.com/review/best/新增影评页面，要求完全仿照我给的链接和图片，完全相同 @image:C:\Users\20756\AppData\Local\Temp\image.b64cbc0c1a.png
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+
+## 记录 6
+
+- 时间：2026-12-07
+- 提示词全文：
+
+```
+@image:C:\Users\20756\AppData\Local\Temp\image.94a290c568.png  改成我图片上这样，去除豆瓣最受欢迎的影评以上的部分，增加评价数量https://movie.douban.com/review/best/模仿第一页的所有评价
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+
+## 记录 7
+
+- 时间：2026-12-07
+- 提示词全文：
+
+```
+加入http://localhost:9621/index.html页面啊
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+
+## 记录 5
+
+- 时间：2026-12-07
+- 提示词全文：
+
+```
 请完成项目规划（Spec）：项目名称为"豆瓣电影网站的模仿与制作"，PC 端；管理端首页地址加在"我的"页面中。要求覆盖 8 个前台页面、5 张数据表、登录注册与鉴权、后台四实体 CRUD + ECharts 仪表盘、AI 影评助手（LLM）与混合推荐算法。
 ```
 

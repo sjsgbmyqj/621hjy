@@ -1,0 +1,11 @@
+<!-- 姓名：胡家瑜 | 学号：24001010621 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" role="img" aria-label="用户头像">
+  <defs>
+    <linearGradient id="hjy_a5_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fa58a"/>
+      <stop offset="1" stop-color="#0c3a34"/>
+    </linearGradient>
+  </defs>
+  <rect width="24" height="24" rx="12" fill="url(#hjy_a5_bg)"/>
+  <text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial, 'Microsoft YaHei', sans-serif">木</text>
+</svg>

@@ -149,3 +149,10 @@ INSERT INTO hjy_behavior (hjy_user_id, hjy_movie_id, hjy_action_type, hjy_create
 (7,6,'watched','2026-12-03 10:00:00');
 `
 
+## 2026-12-07 更新电影封面为本地官方海报（下载自豆瓣）
+
+```sql
+-- 将封面字段统一指向本地下载的官方海报 jpg
+UPDATE hjy_movie SET hjy_cover_image = CONCAT('images/hjy_poster_', hjy_id, '.jpg');
+```
+
