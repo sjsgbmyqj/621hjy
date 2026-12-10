@@ -6,6 +6,7 @@
   const hjy_params = new URLSearchParams(location.search);
   const hjy_movieId = Number(hjy_params.get('id'));
   let hjy_categoryId = null;
+  const hjy_actions = { want: false, collect: false, watched: false };
 
   if (!hjy_movieId) {
     document.getElementById('hjy_detail_main').innerHTML = '<div class="hjy_empty_tip">缺少电影 id，请从列表页进入</div>';
@@ -53,17 +54,43 @@
     });
     document.getElementById('hjy_comment_submit').addEventListener('click', hjy_addComment);
 
+    hjy_loadActionState();
     hjy_loadComments();
     hjy_loadRelated();
     hjy_loadAiSummary();
   }
 
+  function hjy_refreshActions() {
+    document.querySelectorAll('[data-hjy-act]').forEach((b) => {
+      b.classList.toggle('hjy_active', !!hjy_actions[b.getAttribute('data-hjy-act')]);
+    });
+  }
+
+  async function hjy_loadActionState() {
+    if (!hjy.getToken()) return;
+    const hjy_res = await hjy.request('/api/user/behavior');
+    if (hjy_res.code !== 0) return;
+    (hjy_res.data || []).forEach((b) => {
+      if (Number(b.hjy_id) === hjy_movieId && Object.prototype.hasOwnProperty.call(hjy_actions, b.hjy_action_type)) {
+        hjy_actions[b.hjy_action_type] = true;
+      }
+    });
+    hjy_refreshActions();
+  }
+
   async function hjy_doAction(action) {
     if (!hjy.getToken()) { location.href = 'login.html'; return; }
-    const hjy_res = await hjy.request('/api/user/behavior', {
-      method: 'POST', body: JSON.stringify({ hjy_movieId, hjy_actionType: action })
-    });
-    hjy.toast(hjy_res.code === 0 ? '操作成功' : hjy_res.msg);
+    const hjy_on = !hjy_actions[action];
+    const hjy_res = hjy_on
+      ? await hjy.request('/api/user/behavior', { method: 'POST', body: JSON.stringify({ hjy_movieId, hjy_actionType: action }) })
+      : await hjy.request('/api/user/behavior?hjy_movieId=' + hjy_movieId + '&hjy_actionType=' + action, { method: 'DELETE' });
+    if (hjy_res.code === 0) {
+      hjy_actions[action] = hjy_on;
+      hjy_refreshActions();
+      hjy.toast(hjy_on ? '已添加' : '已取消');
+    } else {
+      hjy.toast(hjy_res.msg);
+    }
   }
 
   async function hjy_loadComments() {

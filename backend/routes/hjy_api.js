@@ -39,6 +39,7 @@ hjy_router.post('/user/login', hjy_userController.hjy_login);
 hjy_router.get('/user/info', hjy_requireAuth, hjy_userController.hjy_info);
 hjy_router.post('/user/behavior', hjy_requireAuth, hjy_userController.hjy_addBehavior);
 hjy_router.get('/user/behavior', hjy_requireAuth, hjy_userController.hjy_listBehavior);
+hjy_router.delete('/user/behavior', hjy_requireAuth, hjy_userController.hjy_removeBehavior);
 
 // AI
 hjy_router.post('/ai/summary', hjy_aiController.hjy_summary);

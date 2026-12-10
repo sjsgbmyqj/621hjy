@@ -331,3 +331,15 @@
 { "code": 0, "msg": "删除评论成功", "data": {} }
 ```
 - 修改时间：2026-12-07
+
+### /api/user/behavior
+
+- 接口路径：`/api/user/behavior`
+- HTTP 方法：`DELETE`（取消想看/收藏/看过）
+- 请求参数：`hjy_movieId`（电影 id，query）、`hjy_actionType`（行为类型 want/collect/watched，query）
+- 请求示例：`DELETE /api/user/behavior?hjy_movieId=13&hjy_actionType=want`
+- 响应格式：
+```json
+{ "code": 0, "msg": "已取消", "data": {} }
+```
+- 修改时间：2026-12-10

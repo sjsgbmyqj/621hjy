@@ -19,7 +19,7 @@
     if (!hjy_movies.length) return;
     hjy_track.innerHTML = hjy_movies.map((m) =>
       '<div class="hjy_carousel_item">' +
-      '<div class="hjy_carousel_bg" style="background-image:linear-gradient(135deg, #0f2027, #2c5364)"></div>' +
+      '<div class="hjy_carousel_bg" style="background-image:url(' + (m.hjy_cover_image || 'images/hjy_poster_1.jpg') + '),linear-gradient(135deg, #1a2a6c, #b21f1f)"></div>' +
       '<div class="hjy_carousel_info">' +
       '<h2>' + hjy.esc(m.hjy_title) + '</h2>' +
       '<p>' + hjy.esc(m.hjy_description || '') + '</p>' +

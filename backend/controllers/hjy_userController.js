@@ -111,4 +111,21 @@ async function hjy_listBehavior(hjy_req, hjy_res) {
   }
 }
 
-module.exports = { hjy_register, hjy_login, hjy_info, hjy_addBehavior, hjy_listBehavior };
+async function hjy_removeBehavior(hjy_req, hjy_res) {
+  try {
+    const hjy_movieId = Number(hjy_req.query.hjy_movieId);
+    const hjy_actionType = String(hjy_req.query.hjy_actionType || '');
+    const hjy_valid = ['want', 'collect', 'watched'];
+    if (!hjy_movieId || !hjy_valid.includes(hjy_actionType)) {
+      hjy_res.status(400).json({ code: 1, msg: '参数错误', data: {} });
+      return;
+    }
+    await hjy_behaviorModel.hjy_removeBehavior(hjy_req.hjy_user.hjy_user_id, hjy_movieId, hjy_actionType);
+    hjy_res.json({ code: 0, msg: '已取消', data: {} });
+  } catch (hjy_error) {
+    console.error('hjy_user：取消行为失败', hjy_error.message);
+    hjy_res.status(500).json({ code: 1, msg: '操作失败：' + hjy_error.message, data: {} });
+  }
+}
+
+module.exports = { hjy_register, hjy_login, hjy_info, hjy_addBehavior, hjy_removeBehavior, hjy_listBehavior };

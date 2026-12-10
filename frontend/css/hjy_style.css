@@ -168,6 +168,8 @@ button { font-family: inherit; }
 .hjy_info_list li { color: #333; }
 .hjy_info_list b { color: var(--hjy_muted); font-weight: 500; margin-right: 6px; }
 .hjy_actions { display: flex; gap: 10px; margin-top: 16px; }
+.hjy_actions .hjy_btn.hjy_active { background: var(--hjy_green); color: #fff; border-color: var(--hjy_green); }
+.hjy_actions .hjy_btn.hjy_active:hover { background: var(--hjy_green_dark); }
 .hjy_desc { margin-top: 20px; border-top: 1px solid var(--hjy_border); padding-top: 16px; }
 .hjy_desc h3 { margin: 0 0 8px; font-size: 16px; }
 .hjy_desc p { color: #444; font-size: 14px; margin: 0; }

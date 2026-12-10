@@ -27,4 +27,12 @@ async function hjy_listUserBehaviors(hjy_userId) {
   );
 }
 
-module.exports = { hjy_addBehavior, hjy_listUserBehaviors };
+async function hjy_removeBehavior(hjy_userId, hjy_movieId, hjy_actionType) {
+  const hjy_result = await hjy_query(
+    'DELETE FROM hjy_behavior WHERE hjy_user_id = ? AND hjy_movie_id = ? AND hjy_action_type = ?',
+    [hjy_userId, hjy_movieId, hjy_actionType]
+  );
+  return { hjy_affected: hjy_result.affectedRows };
+}
+
+module.exports = { hjy_addBehavior, hjy_removeBehavior, hjy_listUserBehaviors };
