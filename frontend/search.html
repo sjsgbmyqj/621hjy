@@ -29,6 +29,21 @@
   </nav>
 
   <div class="hjy_container">
+    <!-- AI 智能搜索：一句话描述 → 大模型解析为筛选条件 → 后端参数化查询 -->
+    <section class="hjy_section hjy_ai_panel" style="margin-top:24px;">
+      <div class="hjy_ai_head">
+        <h2><i class="iconfont icon-faxian"></i>AI 智能搜索</h2>
+        <p>用一句话描述你想看的电影，例如「2019 年后评分 8 分以上的国产科幻」</p>
+      </div>
+      <form class="hjy_ai_form" id="hjy_ai_form">
+        <input class="hjy_input" id="hjy_ai_query" maxlength="60" placeholder="想找什么样的电影？直接说就行">
+        <button class="hjy_btn" type="submit" id="hjy_ai_submit">AI 帮我找</button>
+      </form>
+      <div class="hjy_ai_tags" id="hjy_ai_tags"></div>
+      <div class="hjy_movie_grid" id="hjy_ai_result"></div>
+      <div class="hjy_empty_tip" id="hjy_ai_empty" style="display:none;">没有符合条件的电影，换个说法试试</div>
+    </section>
+
     <section class="hjy_section" style="margin-top:24px;">
       <div class="hjy_section_head"><h2><i class="iconfont icon-sousuo"></i>搜索结果</h2></div>
       <div id="hjy_history" style="margin-bottom:16px;"></div>

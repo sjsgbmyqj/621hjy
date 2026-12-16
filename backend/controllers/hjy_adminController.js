@@ -131,6 +131,56 @@ async function hjy_listUsers(hjy_req, hjy_res) {
   }
 }
 
+async function hjy_addUser(hjy_req, hjy_res) {
+  try {
+    const hjy_body = hjy_req.body || {};
+    const hjy_username = String(hjy_body.hjy_username || '').trim();
+    const hjy_password = String(hjy_body.hjy_password || '');
+    const hjy_email = String(hjy_body.hjy_email || '').trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(hjy_username)) {
+      hjy_res.status(400).json({ code: 1, msg: '用户名须为 3-20 位字母/数字/下划线', data: {} });
+      return;
+    }
+    if (hjy_password.length < 6) {
+      hjy_res.status(400).json({ code: 1, msg: '密码长度至少 6 位', data: {} });
+      return;
+    }
+    if (hjy_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hjy_email)) {
+      hjy_res.status(400).json({ code: 1, msg: '邮箱格式不正确', data: {} });
+      return;
+    }
+    await hjy_adminModel.hjy_adminAddUser({ hjy_username, hjy_password, hjy_email });
+    hjy_res.json({ code: 0, msg: '新增用户成功', data: {} });
+  } catch (hjy_error) {
+    console.error('hjy_admin：新增用户失败', hjy_error.message);
+    const hjy_status = hjy_error.hjy_code === 1 ? 400 : 500;
+    hjy_res.status(hjy_status).json({ code: 1, msg: '新增用户失败：' + hjy_error.message, data: {} });
+  }
+}
+
+async function hjy_updateUser(hjy_req, hjy_res) {
+  try {
+    const hjy_id = Number(hjy_req.params.id);
+    const hjy_body = hjy_req.body || {};
+    const hjy_username = String(hjy_body.hjy_username || '').trim();
+    const hjy_email = String(hjy_body.hjy_email || '').trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(hjy_username)) {
+      hjy_res.status(400).json({ code: 1, msg: '用户名须为 3-20 位字母/数字/下划线', data: {} });
+      return;
+    }
+    if (hjy_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hjy_email)) {
+      hjy_res.status(400).json({ code: 1, msg: '邮箱格式不正确', data: {} });
+      return;
+    }
+    await hjy_adminModel.hjy_adminUpdateUser(hjy_id, { hjy_username, hjy_email });
+    hjy_res.json({ code: 0, msg: '修改用户成功', data: {} });
+  } catch (hjy_error) {
+    console.error('hjy_admin：修改用户失败', hjy_error.message);
+    const hjy_status = hjy_error.hjy_code === 1 ? 400 : 500;
+    hjy_res.status(hjy_status).json({ code: 1, msg: '修改用户失败：' + hjy_error.message, data: {} });
+  }
+}
+
 async function hjy_deleteUser(hjy_req, hjy_res) {
   try {
     const hjy_id = Number(hjy_req.params.id);
@@ -156,6 +206,47 @@ async function hjy_listComments(hjy_req, hjy_res) {
   }
 }
 
+async function hjy_addComment(hjy_req, hjy_res) {
+  try {
+    const hjy_body = hjy_req.body || {};
+    const hjy_content = String(hjy_body.hjy_content || '').trim();
+    if (!hjy_body.hjy_movie_id || !hjy_body.hjy_user_id) {
+      hjy_res.status(400).json({ code: 1, msg: '电影与用户为必选项', data: {} });
+      return;
+    }
+    if (!hjy_content) {
+      hjy_res.status(400).json({ code: 1, msg: '评论内容不能为空', data: {} });
+      return;
+    }
+    await hjy_adminModel.hjy_adminAddComment({ ...hjy_body, hjy_content });
+    hjy_res.json({ code: 0, msg: '新增评论成功', data: {} });
+  } catch (hjy_error) {
+    console.error('hjy_admin：新增评论失败', hjy_error.message);
+    hjy_res.status(500).json({ code: 1, msg: '新增评论失败：' + hjy_error.message, data: {} });
+  }
+}
+
+async function hjy_updateComment(hjy_req, hjy_res) {
+  try {
+    const hjy_id = Number(hjy_req.params.id);
+    const hjy_body = hjy_req.body || {};
+    const hjy_content = String(hjy_body.hjy_content || '').trim();
+    if (!hjy_body.hjy_movie_id || !hjy_body.hjy_user_id) {
+      hjy_res.status(400).json({ code: 1, msg: '电影与用户为必选项', data: {} });
+      return;
+    }
+    if (!hjy_content) {
+      hjy_res.status(400).json({ code: 1, msg: '评论内容不能为空', data: {} });
+      return;
+    }
+    await hjy_adminModel.hjy_adminUpdateComment(hjy_id, { ...hjy_body, hjy_content });
+    hjy_res.json({ code: 0, msg: '修改评论成功', data: {} });
+  } catch (hjy_error) {
+    console.error('hjy_admin：修改评论失败', hjy_error.message);
+    hjy_res.status(500).json({ code: 1, msg: '修改评论失败：' + hjy_error.message, data: {} });
+  }
+}
+
 async function hjy_deleteComment(hjy_req, hjy_res) {
   try {
     const hjy_id = Number(hjy_req.params.id);
@@ -171,6 +262,6 @@ module.exports = {
   hjy_statOverview,
   hjy_listMovies, hjy_addMovie, hjy_updateMovie, hjy_deleteMovie,
   hjy_listCategories, hjy_addCategory, hjy_updateCategory, hjy_deleteCategory,
-  hjy_listUsers, hjy_deleteUser,
-  hjy_listComments, hjy_deleteComment
+  hjy_listUsers, hjy_addUser, hjy_updateUser, hjy_deleteUser,
+  hjy_listComments, hjy_addComment, hjy_updateComment, hjy_deleteComment
 };

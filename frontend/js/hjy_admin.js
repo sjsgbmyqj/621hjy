@@ -11,6 +11,10 @@
     comment: { page: 1, kw: '' }
   };
   let hjy_categories = [];
+let hjy_movies = [];
+let hjy_users = [];
+const hjy_userCache = new Map();
+const hjy_commentCache = new Map();
 
   if (!hjy.getToken()) { location.href = 'login.html'; return; }
 
@@ -27,7 +31,11 @@
 
   function hjy_openModal(title, formHtml) {
     document.getElementById('hjy_modal_title').textContent = title;
-    document.getElementById('hjy_modal_form').innerHTML = formHtml;
+    // 用新表单元素替换旧元素，避免多次打开弹窗后 submit 监听器累加导致重复提交
+    const hjy_oldForm = document.getElementById('hjy_modal_form');
+    const hjy_newForm = hjy_oldForm.cloneNode(false);
+    hjy_newForm.innerHTML = formHtml;
+    hjy_oldForm.replaceWith(hjy_newForm);
     const hjy_modal = document.getElementById('hjy_modal');
     hjy_modal.style.display = 'flex';
     hjy_modal.onclick = (e) => { if (e.target === hjy_modal) hjy_closeModal(); };
@@ -76,8 +84,16 @@
       title: { text: '近 7 天新增电影', left: 'center', textStyle: { fontSize: 14 } },
       tooltip: { trigger: 'axis' },
       xAxis: { type: 'category', data: hjy_d.hjy_weekNew.map((x) => x.date) },
-      yAxis: { type: 'value', minInterval: 1 },
-      series: [{ type: 'line', data: hjy_d.hjy_weekNew.map((x) => x.value), smooth: true, itemStyle: { color: '#00a94f' }, areaStyle: { opacity: 0.15 } }],
+      yAxis: { type: 'value', minInterval: 1, max: (v) => Math.max(5, v.max) },
+      series: [{
+        type: 'line',
+        data: hjy_d.hjy_weekNew.map((x) => x.value),
+        smooth: true,
+        symbolSize: 7,
+        label: { show: true, position: 'top', fontSize: 11, color: '#666' },
+        itemStyle: { color: '#00a94f' },
+        areaStyle: { opacity: 0.15 }
+      }],
       grid: { left: 40, right: 20, bottom: 30, top: 40 }
     });
   }
@@ -149,14 +165,14 @@
     const hjy_method = id ? 'PUT' : 'POST';
     const hjy_res = await hjy.request(hjy_url, { method: hjy_method, body: JSON.stringify(hjy_body) });
     hjy.toast(hjy_res.msg);
-    if (hjy_res.code === 0) { hjy_closeModal(); hjy_loadMovies(); }
+    if (hjy_res.code === 0) { hjy_movies = []; hjy_closeModal(); hjy_loadMovies(); }
   }
 
   async function hjy_deleteMovie(id) {
     if (!confirm('确认删除该电影？相关评论与行为也将删除。')) return;
     const hjy_res = await hjy.request('/api/admin/movie/' + id, { method: 'DELETE' });
     hjy.toast(hjy_res.msg);
-    if (hjy_res.code === 0) hjy_loadMovies();
+    if (hjy_res.code === 0) { hjy_movies = []; hjy_loadMovies(); }
   }
 
   /* ===== 分类管理 ===== */
@@ -216,20 +232,58 @@
     const hjy_d = hjy_res.data;
     document.getElementById('hjy_user_table').innerHTML =
       '<table class="hjy_table"><thead><tr><th>ID</th><th>用户名</th><th>邮箱</th><th>注册时间</th><th>操作</th></tr></thead><tbody>' +
-      hjy_d.list.map((u) =>
-        '<tr><td>' + u.hjy_id + '</td><td>' + hjy.esc(u.hjy_username) + '</td><td>' + hjy.esc(u.hjy_email || '') + '</td>' +
+      hjy_d.list.map((u) => {
+      hjy_userCache.set(Number(u.hjy_id), u);
+      return '<tr><td>' + u.hjy_id + '</td><td>' + hjy.esc(u.hjy_username) + '</td><td>' + hjy.esc(u.hjy_email || '') + '</td>' +
         '<td>' + hjy.esc((u.hjy_created_at || '').slice(0, 10)) + '</td>' +
-        '<td><button class="hjy_btn hjy_btn_sm hjy_btn_danger" data-hjy-udel="' + u.hjy_id + '">删除</button></td></tr>'
-      ).join('') + '</tbody></table>';
+        '<td><button class="hjy_btn hjy_btn_sm hjy_btn_ghost" data-hjy-uedit="' + u.hjy_id + '">编辑</button> ' +
+        '<button class="hjy_btn hjy_btn_sm hjy_btn_danger" data-hjy-udel="' + u.hjy_id + '">删除</button></td></tr>';
+    }).join('') + '</tbody></table>';
     hjy_renderPagination('hjy_user_pagination', hjy_d.total, hjy_loadUsers);
+    document.querySelectorAll('[data-hjy-uedit]').forEach((b) => b.addEventListener('click', () => hjy_openUserForm(Number(b.getAttribute('data-hjy-uedit')))));
     document.querySelectorAll('[data-hjy-udel]').forEach((b) => b.addEventListener('click', () => hjy_deleteUser(Number(b.getAttribute('data-hjy-udel')))));
+  }
+
+  function hjy_openUserForm(id) {
+    const u = id ? (hjy_userCache.get(id) || {}) : {};
+    hjy_openModal(id ? '编辑用户' : '新增用户',
+      '<div class="hjy_field"><label>用户名 *（3-20 位字母/数字/下划线）</label><input class="hjy_input" id="hjy_f_uname" value="' + hjy.esc(u.hjy_username || '') + '"></div>' +
+      '<div class="hjy_field"><label>邮箱</label><input class="hjy_input" id="hjy_f_uemail" value="' + hjy.esc(u.hjy_email || '') + '"></div>' +
+      (id
+        ? '<div class="hjy_field"><label>密码</label><input class="hjy_input" value="********" disabled></div>'
+        : '<div class="hjy_field"><label>初始密码 *（至少 6 位）</label><input class="hjy_input" type="password" id="hjy_f_upassword" autocomplete="new-password"></div>') +
+      '<button class="hjy_btn" type="submit">保存</button>'
+    );
+    document.getElementById('hjy_modal_form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hjy_saveUser(id);
+    });
+  }
+
+  async function hjy_saveUser(id) {
+    const hjy_username = document.getElementById('hjy_f_uname').value.trim();
+    const hjy_email = document.getElementById('hjy_f_uemail').value.trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(hjy_username)) { hjy.toast('用户名须为 3-20 位字母/数字/下划线'); return; }
+    if (hjy_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hjy_email)) { hjy.toast('邮箱格式不正确'); return; }
+    const hjy_body = { hjy_username, hjy_email };
+    if (!id) {
+      const hjy_password = document.getElementById('hjy_f_upassword').value;
+      if (hjy_password.length < 6) { hjy.toast('密码长度至少 6 位'); return; }
+      hjy_body.hjy_password = hjy_password;
+    }
+    const hjy_res = await hjy.request(id ? '/api/admin/user/' + id : '/api/admin/user', {
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(hjy_body)
+    });
+    hjy.toast(hjy_res.msg);
+    if (hjy_res.code === 0) { hjy_users = []; hjy_closeModal(); hjy_loadUsers(); }
   }
 
   async function hjy_deleteUser(id) {
     if (!confirm('确认删除该用户？其评论与行为也将删除。')) return;
     const hjy_res = await hjy.request('/api/admin/user/' + id, { method: 'DELETE' });
     hjy.toast(hjy_res.msg);
-    if (hjy_res.code === 0) hjy_loadUsers();
+    if (hjy_res.code === 0) { hjy_users = []; hjy_loadUsers(); }
   }
 
   /* ===== 评论管理 ===== */
@@ -242,13 +296,58 @@
     const hjy_d = hjy_res.data;
     document.getElementById('hjy_comment_table').innerHTML =
       '<table class="hjy_table"><thead><tr><th>ID</th><th>电影</th><th>用户</th><th>内容</th><th>操作</th></tr></thead><tbody>' +
-      hjy_d.list.map((c) =>
-        '<tr><td>' + c.hjy_id + '</td><td>' + hjy.esc(c.hjy_title || '') + '</td><td>' + hjy.esc(c.hjy_username || '') + '</td>' +
+      hjy_d.list.map((c) => {
+      hjy_commentCache.set(Number(c.hjy_id), c);
+      return '<tr><td>' + c.hjy_id + '</td><td>' + hjy.esc(c.hjy_title || '') + '</td><td>' + hjy.esc(c.hjy_username || '') + '</td>' +
         '<td>' + hjy.esc(c.hjy_content || '') + '</td>' +
-        '<td><button class="hjy_btn hjy_btn_sm hjy_btn_danger" data-hjy-cmdel="' + c.hjy_id + '">删除</button></td></tr>'
-      ).join('') + '</tbody></table>';
+        '<td><button class="hjy_btn hjy_btn_sm hjy_btn_ghost" data-hjy-cedit2="' + c.hjy_id + '">编辑</button> ' +
+        '<button class="hjy_btn hjy_btn_sm hjy_btn_danger" data-hjy-cmdel="' + c.hjy_id + '">删除</button></td></tr>';
+    }).join('') + '</tbody></table>';
     hjy_renderPagination('hjy_comment_pagination', hjy_d.total, hjy_loadComments);
+    document.querySelectorAll('[data-hjy-cedit2]').forEach((b) => b.addEventListener('click', () => hjy_openCommentForm(Number(b.getAttribute('data-hjy-cedit2')))));
     document.querySelectorAll('[data-hjy-cmdel]').forEach((b) => b.addEventListener('click', () => hjy_deleteComment(Number(b.getAttribute('data-hjy-cmdel')))));
+  }
+
+  async function hjy_openCommentForm(id) {
+    await hjy_ensureOptions();
+    const c = id ? (hjy_commentCache.get(id) || {}) : {};
+    const hjy_movieOptions = hjy_movies.map((m) =>
+      '<option value="' + m.hjy_id + '"' + (Number(m.hjy_id) === Number(c.hjy_movie_id) ? ' selected' : '') + '>' +
+      hjy.esc(m.hjy_title) + '</option>').join('');
+    const hjy_userOptions = hjy_users.map((u) =>
+      '<option value="' + u.hjy_id + '"' + (Number(u.hjy_id) === Number(c.hjy_user_id) ? ' selected' : '') + '>' +
+      hjy.esc(u.hjy_username) + '</option>').join('');
+    let hjy_ratingOptions = '';
+    for (let i = 1; i <= 5; i++) {
+      hjy_ratingOptions += '<option value="' + i + '"' + (Number(c.hjy_rating || 5) === i ? ' selected' : '') + '>' + i + ' 星</option>';
+    }
+    hjy_openModal(id ? '编辑评论' : '新增评论',
+      '<div class="hjy_field"><label>电影 *</label><select class="hjy_input" id="hjy_f_cmovie">' + hjy_movieOptions + '</select></div>' +
+      '<div class="hjy_field"><label>用户 *</label><select class="hjy_input" id="hjy_f_cuser">' + hjy_userOptions + '</select></div>' +
+      '<div class="hjy_field"><label>评分</label><select class="hjy_input" id="hjy_f_ccrating">' + hjy_ratingOptions + '</select></div>' +
+      '<div class="hjy_field"><label>内容 *</label><textarea class="hjy_input" id="hjy_f_ccontent" rows="3">' + hjy.esc(c.hjy_content || '') + '</textarea></div>' +
+      '<button class="hjy_btn" type="submit">保存</button>'
+    );
+    document.getElementById('hjy_modal_form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hjy_saveComment(id);
+    });
+  }
+
+  async function hjy_saveComment(id) {
+    const hjy_body = {
+      hjy_movie_id: Number(document.getElementById('hjy_f_cmovie').value),
+      hjy_user_id: Number(document.getElementById('hjy_f_cuser').value),
+      hjy_rating: Number(document.getElementById('hjy_f_ccrating').value) || 5,
+      hjy_content: document.getElementById('hjy_f_ccontent').value.trim()
+    };
+    if (!hjy_body.hjy_movie_id || !hjy_body.hjy_user_id) { hjy.toast('电影与用户必选'); return; }
+    if (!hjy_body.hjy_content) { hjy.toast('评论内容不能为空'); return; }
+    const hjy_url = id ? '/api/admin/comment/' + id : '/api/admin/comment';
+    const hjy_method = id ? 'PUT' : 'POST';
+    const hjy_res = await hjy.request(hjy_url, { method: hjy_method, body: JSON.stringify(hjy_body) });
+    hjy.toast(hjy_res.msg);
+    if (hjy_res.code === 0) { hjy_closeModal(); hjy_loadComments(); }
   }
 
   async function hjy_deleteComment(id) {
@@ -265,6 +364,18 @@
     if (hjy_res.code === 0) hjy_categories = hjy_res.data || [];
   }
 
+  /* ===== 电影/用户下拉缓存（评论表单用） ===== */
+  async function hjy_ensureOptions() {
+    if (!hjy_movies.length) {
+      const hjy_movieRes = await hjy.request('/api/admin/movie?page=1&size=200');
+      if (hjy_movieRes.code === 0) hjy_movies = hjy_movieRes.data.list || [];
+    }
+    if (!hjy_users.length) {
+      const hjy_userRes = await hjy.request('/api/admin/user?page=1&size=200');
+      if (hjy_userRes.code === 0) hjy_users = hjy_userRes.data.list || [];
+    }
+  }
+
   /* ===== 搜索按钮 ===== */
   function hjy_bindSearch(btnId, kwId, entity, loader) {
     document.getElementById(btnId).addEventListener('click', () => {
@@ -279,6 +390,8 @@
 
   document.getElementById('hjy_movie_add_btn').addEventListener('click', () => hjy_openMovieForm(null));
   document.getElementById('hjy_category_add_btn').addEventListener('click', () => hjy_openCategoryForm(null, ''));
+  document.getElementById('hjy_user_add_btn').addEventListener('click', () => hjy_openUserForm(null));
+  document.getElementById('hjy_comment_add_btn').addEventListener('click', () => hjy_openCommentForm(null));
   hjy_bindSearch('hjy_movie_search_btn', 'hjy_movie_kw', 'movie', hjy_loadMovies);
   hjy_bindSearch('hjy_category_search_btn', 'hjy_category_kw', 'category', hjy_loadCategories);
   hjy_bindSearch('hjy_user_search_btn', 'hjy_user_kw', 'user', hjy_loadUsers);

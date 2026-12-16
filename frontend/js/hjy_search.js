@@ -63,6 +63,68 @@
     });
   }
 
+  /* ===== AI 智能搜索 ===== */
+  const hjy_aiForm = document.getElementById('hjy_ai_form');
+  const hjy_aiInput = document.getElementById('hjy_ai_query');
+  const hjy_aiTags = document.getElementById('hjy_ai_tags');
+  const hjy_aiResult = document.getElementById('hjy_ai_result');
+  const hjy_aiEmpty = document.getElementById('hjy_ai_empty');
+  const hjy_aiSubmit = document.getElementById('hjy_ai_submit');
+  const HJY_SORT_TEXT = { rating: '按评分排序', latest: '按上映时间排序', hot: '按热度排序' };
+
+  function hjy_tag(text, extra) {
+    return '<span class="hjy_ai_tag' + (extra ? ' ' + extra : '') + '">' + hjy.esc(text) + '</span>';
+  }
+
+  function hjy_renderAiTags(hjy_cond, hjy_total, hjy_fallback) {
+    const hjy_tags = [];
+    if (hjy_cond.hjy_kw) hjy_tags.push(hjy_tag('关键词：' + hjy_cond.hjy_kw));
+    (hjy_cond.hjy_categoryNames || []).forEach((hjy_name) => hjy_tags.push(hjy_tag('类型：' + hjy_name)));
+    if (hjy_cond.hjy_minRating !== null && hjy_cond.hjy_minRating !== undefined) hjy_tags.push(hjy_tag('评分 ≥ ' + hjy_cond.hjy_minRating));
+    if (hjy_cond.hjy_yearFrom) hjy_tags.push(hjy_tag(hjy_cond.hjy_yearFrom + ' 年之后'));
+    if (hjy_cond.hjy_yearTo) hjy_tags.push(hjy_tag(hjy_cond.hjy_yearTo + ' 年之前'));
+    if (hjy_cond.hjy_region) hjy_tags.push(hjy_tag('地区：' + hjy_cond.hjy_region));
+    if (HJY_SORT_TEXT[hjy_cond.hjy_sort]) hjy_tags.push(hjy_tag(HJY_SORT_TEXT[hjy_cond.hjy_sort]));
+    hjy_tags.push(hjy_tag('命中 ' + hjy_total + ' 部', 'hjy_ai_tag_count'));
+    if (hjy_fallback) hjy_tags.push(hjy_tag('AI 暂不可用，已按关键词搜索', 'hjy_ai_tag_warn'));
+    hjy_aiTags.innerHTML = hjy_tags.length ? hjy_tags.join('') : '';
+  }
+
+  hjy_aiForm.addEventListener('submit', async (hjy_event) => {
+    hjy_event.preventDefault();
+    const hjy_query = hjy_aiInput.value.trim();
+    if (!hjy_query) { hjy.toast('请先描述你想看的电影'); return; }
+    hjy_aiSubmit.disabled = true;
+    hjy_aiSubmit.textContent = 'AI 解析中…';
+    hjy_aiTags.innerHTML = hjy_tag('正在理解你的需求…', 'hjy_ai_tag_loading');
+    hjy_aiResult.innerHTML = '';
+    hjy_aiEmpty.style.display = 'none';
+    try {
+      const hjy_res = await hjy.request('/api/ai/search', {
+        method: 'POST',
+        body: JSON.stringify({ hjy_query })
+      });
+      if (hjy_res.code !== 0) {
+        hjy_aiTags.innerHTML = '';
+        hjy.toast(hjy_res.msg);
+        return;
+      }
+      const hjy_data = hjy_res.data || {};
+      const hjy_list = hjy_data.hjy_list || [];
+      hjy_renderAiTags(hjy_data.hjy_condition || {}, hjy_data.hjy_total || 0, hjy_data.hjy_fallback);
+      hjy_aiResult.innerHTML = hjy_list.map(hjy.movieCard).join('');
+      hjy_aiEmpty.style.display = hjy_list.length ? 'none' : 'block';
+      console.log('hjy_search：AI 智能搜索完成', hjy_data.hjy_condition);
+    } catch (hjy_error) {
+      hjy_aiTags.innerHTML = '';
+      hjy.toast('智能搜索请求失败');
+      console.error('hjy_search：智能搜索异常', hjy_error);
+    } finally {
+      hjy_aiSubmit.disabled = false;
+      hjy_aiSubmit.textContent = 'AI 帮我找';
+    }
+  });
+
   hjy_renderHistory();
   hjy_load();
 })();

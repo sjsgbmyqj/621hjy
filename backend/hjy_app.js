@@ -16,6 +16,8 @@ hjy_server.use(express.json());
 hjy_server.use(express.urlencoded({ extended: true }));
 
 hjy_server.use('/api', hjy_apiRouter);
+// 浏览器默认请求站点图标，统一返回 204，避免控制台出现无意义的 404
+hjy_server.get('/favicon.ico', (hjy_request, hjy_response) => hjy_response.status(204).end());
 hjy_server.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 hjy_server.listen(hjy_port, () => {

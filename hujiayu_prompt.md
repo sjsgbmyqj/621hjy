@@ -267,3 +267,81 @@ https://movie.douban.com/review/best/新增影评页面，要求完全仿照我�
 ```
 
 - 大模型名称：DeepSeek-V4-Pro
+
+## 记录 17
+
+- 时间：2026-12-14
+- 提示词全文：
+
+```
+按照你自己的总结把第2,3条完善
+（第 2 条＝仪表盘“近 7 天新增电影”因接口返回空数组导致折线图空白；第 3 条＝后台用户/评论实体缺“新增/编辑”操作）
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+- 产出与修改：
+  1. `backend/models/hjy_adminModel.js`：`hjy_statOverview` 增加近 7 天日期骨架，无新增记录的日期补 0 值，避免返回空数组；新增 `hjy_adminUpdateUser`、`hjy_adminAddComment`、`hjy_adminUpdateComment`。
+  2. `backend/controllers/hjy_adminController.js`：新增 `hjy_updateUser`（用户名/邮箱正则校验、重名返回 400）、`hjy_addComment`、`hjy_updateComment`（电影/用户必选、内容非空校验）。
+  3. `backend/routes/hjy_api.js`：新增 `PUT /api/admin/user/:id`、`POST /api/admin/comment`、`PUT /api/admin/comment/:id`，均位于 `/admin` 鉴权中间件之后。
+  4. `frontend/admin.html`：评论管理工具栏新增「+ 新增评论」按钮。
+  5. `frontend/js/hjy_admin.js`：用户、评论列表补「编辑」按钮与弹窗表单；评论表单电影/用户下拉缓存 `hjy_ensureOptions`；折线图补 0 值可视化（y 轴下限 5、数值标签），空数据不再显示为空白图。
+  6. 修复 `hjy_openModal` 中 `submit` 监听器累加导致一次提交写入多条数据的缺陷（改为替换表单元素而非复用）。
+
+## 记录 18
+
+- 时间：2026-12-14
+- 提示词全文：
+
+```
+请继续执行未完成的任务。
+（承接上一条：用户实体仍缺“新增”，补齐后使后台用户/评论均为完整增删改查，并保证新增后列表可见）
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+- 产出与修改：
+  1. `backend/models/hjy_adminModel.js`：新增 `hjy_adminAddUser`（用户名唯一性校验 + `hjy_hashPassword` 加密入库）；`hjy_adminListUsers` 排序改为 `hjy_id DESC`，使新增用户在列表首页即可见。
+  2. `backend/controllers/hjy_adminController.js`：新增 `hjy_addUser`（用户名/密码/邮箱校验，重名返回 400）。
+  3. `backend/routes/hjy_api.js`：新增 `POST /api/admin/user`（鉴权后可用）。
+  4. `frontend/admin.html`：用户管理工具栏新增「+ 新增用户」按钮。
+  5. `frontend/js/hjy_admin.js`：`hjy_openUserForm` 支持新增态（含初始密码输入），`hjy_saveUser` 按有无 id 走 POST/PUT。
+  6. 实测：新增用户可正常登录（scrypt 校验通过）、重名与短密码均返回 400、未登录访问返回 401，测试数据已清理。
+
+## 记录 19
+
+- 时间：2026-12-14
+- 提示词全文：
+
+```
+动画设计在哪了
+1和2都弄，再弄一个明显的
+（1＝启用未使用的 hjy_pulse，用于详情页“想看/收藏/看过”选中态呼吸光圈；2＝把粒子 canvas 放到首页做低透明度背景；3＝再做一处明显的动画）
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+- 产出与修改：
+  1. `frontend/css/hjy_style.css`：`.hjy_actions .hjy_btn.hjy_active` 启用 `hjy_pulse`（2.2s ease-out infinite，绿色光圈呼吸）；重写 `@keyframes hjy_pulse` 使光圈常驻可见；新增 `#hjy_canvas` 全屏固定背景层（`z-index:0`、`pointer-events:none`、`opacity:.62`）与 `.hjy_nav/.hjy_footer/.hjy_container { position:relative; z-index:1 }`；新增滚动入场样式 `.hjy_reveal`（transition .55s cubic-bezier）与 `@keyframes hjy_pop`（卡片依次弹入，`animation-fill-mode: backwards` 避免覆盖 hover 的 transform）；补齐 `database.html` 缺失的 14 个类样式（`.hjy_page_form`、`.hjy_header`、`.hjy_panel`、`.hjy_button`、`.hjy_result` 等）。
+  2. `frontend/js/hjy_common.js`：新增 `hjy_initReveal()`，用 `IntersectionObserver` 观察 `.hjy_section`（threshold .08、rootMargin -40px），配合 `MutationObserver` 处理接口异步渲染的列表，并加 1.5s 兜底强制显示，避免内容被 `opacity:0` 卡住。
+  3. `frontend/js/hjy_main.js`：粒子动画配色统一为站点主色（豆瓣绿），浅色主题参数（56 个粒子、连线距离 150、透明度 .5/.85）。
+  4. `frontend/index.html`：新增 `<canvas id="hjy_canvas">` 并引入 `js/hjy_main.js`（首页低透明度粒子线背景）。
+  5. `frontend/database.html`：canvas 复用同一实现。
+  6. `backend/hjy_app.js`：新增 `GET /favicon.ico` 返回 204，消除控制台 404 噪音。
+  7. 实测（Edge + Playwright）：详情页收藏按钮 `animation: hjy_pulse 2.2s` 光圈扩散至 7.8px 可见；11 个页面入场元素全部显形（stillHidden=0）；卡片 hover `translateY(-6px)` 未被入场动画覆盖；控制台与网络均无报错。
+
+## 记录 20
+
+- 时间：2026-12-14
+- 提示词全文：
+
+```
+有扩展功能和创新吗，没有的话添加，还有影评页面我需要在页面左上角增添一个返回主页功能
+```
+
+- 大模型名称：DeepSeek-V4.1-Flash
+- 产出与修改：
+  1. 盘点已有扩展/创新：混合推荐算法、AI 影评助手（推荐语 + 问答）、scrypt 密码加密、canvas 图形验证码、数据库连接自检页、滚动入场与粒子动画；在此基础上新增「AI 智能搜索」作为第 7 项扩展。
+  2. `backend/models/hjy_movieModel.js`：新增 `hjy_smartSearch`，按大模型解析出的结构化条件（关键词/分类/最低评分/起止年份/地区/排序）拼装**参数化 SQL**；同时修复普通搜索只匹配「标题/导演/演员」的缺陷，扩展为标题、原名、导演、演员、简介、分类名（解决搜“科幻”“动画”等类型词返回 0 条的问题）。
+  3. `backend/controllers/hjy_aiController.js`：新增 `hjy_smartSearch`（系统提示词注入分类白名单，要求模型只输出 JSON）；新增 `hjy_parseJsonBlock`（容错剥离 markdown 围栏）、`hjy_clampNumber`、`hjy_normalizeCondition`（分类只接受库中存在的 id/名称，评分、年份做区间约束，排序只接受 rating/latest/hot，防止模型输出被直接拼入 SQL）；`hjy_callLLM` 增加 30s 超时（AbortController），意图解析失败自动重试 1 次；模型不可用时降级为关键词搜索（返回 `hjy_fallback` 标记）。
+  4. `backend/routes/hjy_api.js`：新增 `POST /api/ai/search`。
+  5. `frontend/search.html` / `frontend/js/hjy_search.js` / `frontend/css/hjy_style.css`：搜索页新增「AI 智能搜索」面板，解析结果以标签形式展示（类型/评分/年份/地区/排序/命中数量），结果卡片复用统一渲染函数。
+  6. `frontend/reviews.html` / `frontend/css/hjy_reviews.css`：影评页左上角新增固定「← 返回主页」按钮（白色胶囊 + 悬停高亮位移动画，不遮挡标题）。
+  7. 实测：5 条自然语言用例解析全部正确（如“2019 年以后的国产科幻，8 分以上”→ 科幻 + ≥8 + ≥2019 + 中国大陆 → 流浪地球2；“诺兰导演的作品”→ 关键词检索命中 2 部）；空关键词返回 400；普通搜索“科幻”由 0 条变为 3 条；页面无控制台报错。

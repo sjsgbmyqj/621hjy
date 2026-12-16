@@ -343,3 +343,144 @@
 { "code": 0, "msg": "已取消", "data": {} }
 ```
 - 修改时间：2026-12-10
+
+### /api/admin/user/:id
+
+- 接口路径：`/api/admin/user/:id`
+- HTTP 方法：`PUT`
+- 请求头：`Authorization: Bearer <token>`（未登录返回 401）
+- 请求参数：路径参数 `id`（用户ID）；Body：`hjy_username`（必填，3-20 位字母/数字/下划线）、`hjy_email`（可选，需符合邮箱格式）
+  - 示例：`PUT /api/admin/user/2`，Body `{"hjy_username":"zhangsan","hjy_email":"zhangsan_new@example.com"}`
+- 响应格式：
+```json
+{ "code": 0, "msg": "修改用户成功", "data": {} }
+```
+失败示例（用户名重复 / 格式不合法，HTTP 400）：
+```json
+{ "code": 1, "msg": "修改用户失败：用户名已存在", "data": {} }
+```
+- 修改时间：2026-12-14
+
+### /api/admin/comment
+
+- 接口路径：`/api/admin/comment`
+- HTTP 方法：`POST`
+- 请求头：`Authorization: Bearer <token>`（未登录返回 401）
+- 请求参数：`hjy_movie_id`（必填，电影ID）、`hjy_user_id`（必填，用户ID）、`hjy_content`（必填，评论内容）、`hjy_rating`（1-5，默认 5）
+  - 示例：`{"hjy_movie_id":17,"hjy_user_id":1,"hjy_content":"短评内容","hjy_rating":4}`
+- 响应格式：
+```json
+{ "code": 0, "msg": "新增评论成功", "data": {} }
+```
+失败示例（内容为空，HTTP 400）：
+```json
+{ "code": 1, "msg": "评论内容不能为空", "data": {} }
+```
+- 修改时间：2026-12-14
+
+### /api/admin/comment/:id
+
+- 接口路径：`/api/admin/comment/:id`
+- HTTP 方法：`PUT`
+- 请求头：`Authorization: Bearer <token>`（未登录返回 401）
+- 请求参数：路径参数 `id`（评论ID）；Body 同“新增评论”
+  - 示例：`PUT /api/admin/comment/14`，Body `{"hjy_movie_id":17,"hjy_user_id":2,"hjy_content":"修改后的短评","hjy_rating":5}`
+- 响应格式：
+```json
+{ "code": 0, "msg": "修改评论成功", "data": {} }
+```
+- 修改时间：2026-12-14
+
+### /api/admin/stat/overview（修改）
+
+- 接口路径：`/api/admin/stat/overview`
+- HTTP 方法：`GET`
+- 请求头：`Authorization: Bearer <token>`（未登录返回 401）
+- 请求参数：无
+- 修改说明：`hjy_weekNew` 由“仅返回有新增记录的日期”改为“固定返回近 7 天（含当天）日期骨架，无记录补 0”，避免前端折线图因空数组显示空白。
+- 响应格式：
+```json
+{ "code": 0, "msg": "获取统计数据成功", "data": { "hjy_total": { "movie": 17, "category": 10, "user": 9, "comment": 13, "behavior": 23 }, "hjy_categoryDist": [ { "name": "剧情", "value": 3 } ], "hjy_weekNew": [ { "date": "12-08", "value": 0 }, { "date": "12-09", "value": 0 } ] } }
+```
+- 修改时间：2026-12-14
+
+### /api/admin/user
+
+- 接口路径：`/api/admin/user`
+- HTTP 方法：`POST`
+- 请求头：`Authorization: Bearer <token>`（未登录返回 401）
+- 请求参数：`hjy_username`（必填，3-20 位字母/数字/下划线，唯一）、`hjy_password`（必填，至少 6 位，服务端 scrypt 加盐存储）、`hjy_email`（可选）
+  - 示例：`{"hjy_username":"hjy_probe_user","hjy_password":"123456","hjy_email":"probe@example.com"}`
+- 响应格式：
+```json
+{ "code": 0, "msg": "新增用户成功", "data": {} }
+```
+失败示例（用户名重复 / 密码过短，HTTP 400）：
+```json
+{ "code": 1, "msg": "新增用户失败：用户名已存在", "data": {} }
+```
+- 修改时间：2026-12-14
+
+### /api/admin/user（列表排序调整）
+
+- 接口路径：`/api/admin/user`
+- HTTP 方法：`GET`
+- 修改说明：列表由 `hjy_id ASC` 调整为 `hjy_id DESC`，新增用户出现在第一页，便于后台核对新增结果；其余参数（`page`、`size`、`kw`）与响应结构不变。
+- 修改时间：2026-12-14
+
+### /favicon.ico
+
+- 接口路径：`/favicon.ico`
+- HTTP 方法：`GET`
+- 请求参数：无
+- 响应格式：`204 No Content`（空响应体）
+- 说明：浏览器默认请求站点图标，后端统一返回 204，避免控制台出现无意义的 404 报错。
+- 修改时间：2026-12-14
+
+### /api/ai/search
+
+- 接口路径：`/api/ai/search`
+- HTTP 方法：`POST`
+- 请求参数：`hjy_query`（自然语言描述，必填，≤60 字）
+  - 示例：`{"hjy_query":"2019年以后的国产科幻电影，评分8分以上"}`
+- 处理流程：调用大模型把自然语言解析为结构化条件 → 白名单校验（分类 id/名称、评分 0-10、年份 1900-2100、排序枚举）→ 参数化 SQL 查询。
+- 响应格式：
+```json
+{
+  "code": 0,
+  "msg": "解析成功",
+  "data": {
+    "hjy_query": "2019年以后的国产科幻电影，评分8分以上",
+    "hjy_condition": {
+      "hjy_kw": "",
+      "hjy_categoryIds": [5],
+      "hjy_categoryNames": ["科幻"],
+      "hjy_minRating": 8,
+      "hjy_yearFrom": 2019,
+      "hjy_yearTo": null,
+      "hjy_region": "中国大陆",
+      "hjy_sort": "rating"
+    },
+    "hjy_total": 1,
+    "hjy_list": [{ "hjy_id": 8, "hjy_title": "流浪地球2", "hjy_rating": "8.3" }],
+    "hjy_fallback": false
+  }
+}
+```
+降级示例（大模型不可用时按关键词搜索）：
+```json
+{ "code": 0, "msg": "AI 暂不可用，已按关键词搜索", "data": { "hjy_query": "诺兰", "hjy_total": 2, "hjy_list": [], "hjy_fallback": true } }
+```
+失败示例（未填描述，HTTP 400）：
+```json
+{ "code": 1, "msg": "请输入你想看的电影描述", "data": {} }
+```
+- 修改时间：2026-12-14
+
+### /api/movie/search（检索字段扩充）
+
+- 接口路径：`/api/movie/search`
+- HTTP 方法：`GET`
+- 修改说明：关键词匹配范围由「标题 / 导演 / 演员」扩充为「标题 / 原名 / 导演 / 演员 / 简介 / 分类名」，使“科幻”“动画”等类型词也能命中；请求参数（`kw`、`page`、`size`）与响应结构不变。
+  - 示例：`GET /api/movie/search?kw=科幻&page=1&size=10` → 命中 3 部（星际穿越 / 盗梦空间 / 流浪地球2）
+- 修改时间：2026-12-14

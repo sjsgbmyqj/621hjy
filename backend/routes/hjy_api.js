@@ -44,6 +44,7 @@ hjy_router.delete('/user/behavior', hjy_requireAuth, hjy_userController.hjy_remo
 // AI
 hjy_router.post('/ai/summary', hjy_aiController.hjy_summary);
 hjy_router.post('/ai/chat', hjy_aiController.hjy_chat);
+hjy_router.post('/ai/search', hjy_aiController.hjy_smartSearch);
 
 // 后台（统一鉴权）
 hjy_router.use('/admin', hjy_requireAuth);
@@ -57,8 +58,12 @@ hjy_router.post('/admin/category', hjy_adminController.hjy_addCategory);
 hjy_router.put('/admin/category/:id', hjy_adminController.hjy_updateCategory);
 hjy_router.delete('/admin/category/:id', hjy_adminController.hjy_deleteCategory);
 hjy_router.get('/admin/user', hjy_adminController.hjy_listUsers);
+hjy_router.post('/admin/user', hjy_adminController.hjy_addUser);
+hjy_router.put('/admin/user/:id', hjy_adminController.hjy_updateUser);
 hjy_router.delete('/admin/user/:id', hjy_adminController.hjy_deleteUser);
 hjy_router.get('/admin/comment', hjy_adminController.hjy_listComments);
+hjy_router.post('/admin/comment', hjy_adminController.hjy_addComment);
+hjy_router.put('/admin/comment/:id', hjy_adminController.hjy_updateComment);
 hjy_router.delete('/admin/comment/:id', hjy_adminController.hjy_deleteComment);
 
 module.exports = hjy_router;

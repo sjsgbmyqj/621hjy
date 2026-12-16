@@ -121,3 +121,31 @@ a:hover { text-decoration: underline; }
   .hjy_review_body { margin-left: 14px; }
   .hjy_review_title { font-size: 16px; }
 }
+
+/* ===== 返回主页入口（左上角固定） ===== */
+.hjy_back_home {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--hjy_line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+  color: var(--hjy_gray);
+  font-size: 13px;
+  line-height: 1;
+  transition: color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.hjy_back_home:hover {
+  color: var(--hjy_link);
+  border-color: rgba(47, 110, 165, .45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+  transform: translateX(-2px);
+  text-decoration: none;
+}
+.hjy_back_home_arrow { font-size: 15px; }

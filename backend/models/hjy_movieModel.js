@@ -13,8 +13,9 @@ async function hjy_listMovies({ hjy_page = 1, hjy_size = 10, hjy_categoryId = nu
   }
   if (hjy_kw) {
     const hjy_like = `%${hjy_kw}%`;
-    hjy_conditions.push('(m.hjy_title LIKE ? OR m.hjy_director LIKE ? OR m.hjy_actors LIKE ?)');
-    hjy_params.push(hjy_like, hjy_like, hjy_like);
+    // 关键词覆盖：标题、原名、导演、演员、简介、分类名（支持“科幻”“动画”这类类型词）
+    hjy_conditions.push('(m.hjy_title LIKE ? OR m.hjy_original_title LIKE ? OR m.hjy_director LIKE ? OR m.hjy_actors LIKE ? OR m.hjy_description LIKE ? OR c.hjy_name LIKE ?)');
+    hjy_params.push(hjy_like, hjy_like, hjy_like, hjy_like, hjy_like, hjy_like);
   }
   const hjy_where = hjy_conditions.length ? ' WHERE ' + hjy_conditions.join(' AND ') : '';
   let hjy_order = 'm.hjy_rating DESC';
@@ -22,7 +23,8 @@ async function hjy_listMovies({ hjy_page = 1, hjy_size = 10, hjy_categoryId = nu
   else if (hjy_sort === 'hot') hjy_order = 'm.hjy_rating_count DESC';
 
   const hjy_totalRows = await hjy_query(
-    `SELECT COUNT(*) AS hjy_total FROM hjy_movie m${hjy_where}`,
+    `SELECT COUNT(*) AS hjy_total FROM hjy_movie m
+     LEFT JOIN hjy_category c ON m.hjy_category_id = c.hjy_id${hjy_where}`,
     hjy_params
   );
   const hjy_list = await hjy_query(
@@ -61,4 +63,62 @@ async function hjy_hotMovies(hjy_limit = 8) {
   );
 }
 
-module.exports = { hjy_listMovies, hjy_getMovieById, hjy_topMovies, hjy_hotMovies };
+/* AI 智能搜索：把大模型解析出的结构化条件拼成参数化 SQL */
+async function hjy_smartSearch({
+  hjy_kw = '',
+  hjy_categoryIds = [],
+  hjy_minRating = null,
+  hjy_yearFrom = null,
+  hjy_yearTo = null,
+  hjy_region = '',
+  hjy_sort = 'rating',
+  hjy_size = 12
+}) {
+  const hjy_conditions = [];
+  const hjy_params = [];
+
+  if (hjy_kw) {
+    const hjy_like = `%${hjy_kw}%`;
+    hjy_conditions.push('(m.hjy_title LIKE ? OR m.hjy_original_title LIKE ? OR m.hjy_director LIKE ? OR m.hjy_actors LIKE ? OR m.hjy_description LIKE ?)');
+    hjy_params.push(hjy_like, hjy_like, hjy_like, hjy_like, hjy_like);
+  }
+  if (Array.isArray(hjy_categoryIds) && hjy_categoryIds.length) {
+    hjy_conditions.push(`m.hjy_category_id IN (${hjy_categoryIds.map(() => '?').join(', ')})`);
+    hjy_categoryIds.forEach((hjy_id) => hjy_params.push(Number(hjy_id)));
+  }
+  if (hjy_minRating !== null && hjy_minRating !== '') {
+    hjy_conditions.push('m.hjy_rating >= ?');
+    hjy_params.push(Number(hjy_minRating));
+  }
+  if (hjy_yearFrom) {
+    hjy_conditions.push('YEAR(m.hjy_release_date) >= ?');
+    hjy_params.push(Number(hjy_yearFrom));
+  }
+  if (hjy_yearTo) {
+    hjy_conditions.push('YEAR(m.hjy_release_date) <= ?');
+    hjy_params.push(Number(hjy_yearTo));
+  }
+  if (hjy_region) {
+    hjy_conditions.push('m.hjy_region LIKE ?');
+    hjy_params.push(`%${hjy_region}%`);
+  }
+
+  const hjy_where = hjy_conditions.length ? ' WHERE ' + hjy_conditions.join(' AND ') : '';
+  let hjy_order = 'm.hjy_rating DESC, m.hjy_rating_count DESC';
+  if (hjy_sort === 'latest') hjy_order = 'm.hjy_release_date DESC';
+  else if (hjy_sort === 'hot') hjy_order = 'm.hjy_rating_count DESC';
+
+  const hjy_totalRows = await hjy_query(
+    `SELECT COUNT(*) AS hjy_total FROM hjy_movie m${hjy_where}`,
+    hjy_params
+  );
+  const hjy_list = await hjy_query(
+    `SELECT m.*, c.hjy_name AS hjy_category_name FROM hjy_movie m
+     LEFT JOIN hjy_category c ON m.hjy_category_id = c.hjy_id
+     ${hjy_where} ORDER BY ${hjy_order} LIMIT ?`,
+    [...hjy_params, Number(hjy_size)]
+  );
+  return { hjy_total: hjy_totalRows[0].hjy_total, hjy_list };
+}
+
+module.exports = { hjy_listMovies, hjy_getMovieById, hjy_topMovies, hjy_hotMovies, hjy_smartSearch };

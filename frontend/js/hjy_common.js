@@ -140,15 +140,59 @@
     });
   }
 
+  /* 滚动入场：区块淡入上移 + 卡片依次弹入（IntersectionObserver 触发） */
+  const HJY_REVEAL_SELECTOR = '.hjy_section';
+
+  function hjy_initReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    const hjy_observer = new IntersectionObserver((hjy_entries) => {
+      hjy_entries.forEach((hjy_entry) => {
+        if (!hjy_entry.isIntersecting) return;
+        hjy_entry.target.classList.add('hjy_reveal_in');
+        hjy_observer.unobserve(hjy_entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    function hjy_scanReveal() {
+      document.querySelectorAll(HJY_REVEAL_SELECTOR).forEach((hjy_el) => {
+        if (hjy_el.getAttribute('data-hjy-reveal')) return;
+        hjy_el.setAttribute('data-hjy-reveal', '1');
+        hjy_el.classList.add('hjy_reveal');
+        const hjy_inView = hjy_el.getBoundingClientRect().top < window.innerHeight * 0.92;
+        if (hjy_inView) {
+          // 首屏区块下一帧入场，保证过渡动画可见
+          window.requestAnimationFrame(() => hjy_el.classList.add('hjy_reveal_in'));
+        } else {
+          hjy_observer.observe(hjy_el);
+        }
+      });
+    }
+
+    hjy_scanReveal();
+    // 列表由接口异步渲染，DOM 变化后重新扫描（只监听结构变化，避免循环）
+    if ('MutationObserver' in window) {
+      new MutationObserver(hjy_scanReveal).observe(document.body, { childList: true, subtree: true });
+    }
+    // 兜底：任何异常情况下视口内元素 1.5s 后强制显示，避免内容不可见
+    setTimeout(() => {
+      document.querySelectorAll('.hjy_reveal:not(.hjy_reveal_in)').forEach((hjy_el) => {
+        if (hjy_el.getBoundingClientRect().top < window.innerHeight) {
+          hjy_el.classList.add('hjy_reveal_in');
+        }
+      });
+    }, 1500);
+  }
+
   window.hjy = {
     getToken: hjy_getToken, setToken: hjy_setToken, clearToken: hjy_clearToken,
     getUser: hjy_getUser, setUser: hjy_setUser,
     request: hjy_request, esc: hjy_esc, stars: hjy_stars, movieCard: hjy_movieCard, poster: hjy_poster,
-    renderNav: hjy_renderNav, toast: hjy_toast, initTotop: hjy_initTotop
+    renderNav: hjy_renderNav, toast: hjy_toast, initTotop: hjy_initTotop, initReveal: hjy_initReveal
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     hjy_renderNav();
     hjy_initTotop();
+    hjy_initReveal();
   });
 })();

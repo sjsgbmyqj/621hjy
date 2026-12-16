@@ -3,6 +3,7 @@
  * 后台管理：统计 + 电影/分类/用户/评论 四实体 CRUD（含搜索、分页）
  */
 const { hjy_query } = require('../config/hjy_db');
+const { hjy_hashPassword } = require('../config/hjy_auth');
 
 /* ---------------- 统计 ---------------- */
 async function hjy_statOverview() {
@@ -19,11 +20,23 @@ async function hjy_statOverview() {
      FROM hjy_category c LEFT JOIN hjy_movie m ON m.hjy_category_id = c.hjy_id
      GROUP BY c.hjy_id, c.hjy_name ORDER BY value DESC`
   );
-  const hjy_weekNew = await hjy_query(
+  const hjy_weekRows = await hjy_query(
     `SELECT DATE_FORMAT(hjy_created_at, '%m-%d') AS date, COUNT(*) AS value
      FROM hjy_movie WHERE hjy_created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
-     GROUP BY DATE_FORMAT(hjy_created_at, '%m-%d') ORDER BY MIN(hjy_created_at) ASC`
+     GROUP BY DATE_FORMAT(hjy_created_at, '%m-%d')`
   );
+  // 近 7 天日期骨架：无新增记录的日期补 0，避免折线图因空数组而空白
+  const hjy_dayRows = await hjy_query(
+    `SELECT DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL d.n DAY), '%m-%d') AS date
+     FROM (SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+           UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) d
+     ORDER BY d.n DESC`
+  );
+  const hjy_weekMap = new Map(hjy_weekRows.map((hjy_row) => [hjy_row.date, Number(hjy_row.value)]));
+  const hjy_weekNew = hjy_dayRows.map((hjy_row) => ({
+    date: hjy_row.date,
+    value: hjy_weekMap.get(hjy_row.date) || 0
+  }));
   return { hjy_total: hjy_countRows[0], hjy_categoryDist, hjy_weekNew };
 }
 
@@ -125,10 +138,40 @@ async function hjy_adminListUsers({ page = 1, size = 10, kw = null }) {
   const hjy_totalRows = await hjy_query(`SELECT COUNT(*) AS t FROM hjy_user${hjy_where}`, hjy_params);
   const hjy_list = await hjy_query(
     `SELECT hjy_id, hjy_username, hjy_email, hjy_avatar, hjy_created_at FROM hjy_user
-     ${hjy_where} ORDER BY hjy_id ASC LIMIT ? OFFSET ?`,
+     ${hjy_where} ORDER BY hjy_id DESC LIMIT ? OFFSET ?`,
     [...hjy_params, Number(size), hjy_offset]
   );
   return { total: hjy_totalRows[0].t, list: hjy_list };
+}
+
+async function hjy_adminAddUser(data) {
+  const hjy_same = await hjy_query('SELECT hjy_id FROM hjy_user WHERE hjy_username = ?', [data.hjy_username]);
+  if (hjy_same.length) {
+    const hjy_error = new Error('用户名已存在');
+    hjy_error.hjy_code = 1;
+    throw hjy_error;
+  }
+  const hjy_result = await hjy_query(
+    'INSERT INTO hjy_user (hjy_username, hjy_password, hjy_email) VALUES (?, ?, ?)',
+    [data.hjy_username, hjy_hashPassword(data.hjy_password), data.hjy_email || null]
+  );
+  return { id: hjy_result.insertId };
+}
+
+async function hjy_adminUpdateUser(id, data) {
+  const hjy_same = await hjy_query(
+    'SELECT hjy_id FROM hjy_user WHERE hjy_username = ? AND hjy_id <> ?',
+    [data.hjy_username, id]
+  );
+  if (hjy_same.length) {
+    const hjy_error = new Error('用户名已存在');
+    hjy_error.hjy_code = 1;
+    throw hjy_error;
+  }
+  await hjy_query(
+    'UPDATE hjy_user SET hjy_username = ?, hjy_email = ? WHERE hjy_id = ?',
+    [data.hjy_username, data.hjy_email || null, id]
+  );
 }
 
 async function hjy_adminDeleteUser(id) {
@@ -153,6 +196,21 @@ async function hjy_adminListComments({ page = 1, size = 10, kw = null }) {
   return { total: hjy_totalRows[0].t, list: hjy_list };
 }
 
+async function hjy_adminAddComment(d) {
+  const hjy_result = await hjy_query(
+    'INSERT INTO hjy_comment (hjy_movie_id, hjy_user_id, hjy_content, hjy_rating) VALUES (?, ?, ?, ?)',
+    [Number(d.hjy_movie_id), Number(d.hjy_user_id), d.hjy_content, Number(d.hjy_rating) || 5]
+  );
+  return { id: hjy_result.insertId };
+}
+
+async function hjy_adminUpdateComment(id, d) {
+  await hjy_query(
+    'UPDATE hjy_comment SET hjy_movie_id = ?, hjy_user_id = ?, hjy_content = ?, hjy_rating = ? WHERE hjy_id = ?',
+    [Number(d.hjy_movie_id), Number(d.hjy_user_id), d.hjy_content, Number(d.hjy_rating) || 5, id]
+  );
+}
+
 async function hjy_adminDeleteComment(id) {
   await hjy_query('DELETE FROM hjy_comment WHERE hjy_id = ?', [id]);
 }
@@ -161,6 +219,6 @@ module.exports = {
   hjy_statOverview,
   hjy_adminListMovies, hjy_adminAddMovie, hjy_adminUpdateMovie, hjy_adminDeleteMovie,
   hjy_adminListCategories, hjy_adminAddCategory, hjy_adminUpdateCategory, hjy_adminDeleteCategory,
-  hjy_adminListUsers, hjy_adminDeleteUser,
-  hjy_adminListComments, hjy_adminDeleteComment
+  hjy_adminListUsers, hjy_adminAddUser, hjy_adminUpdateUser, hjy_adminDeleteUser,
+  hjy_adminListComments, hjy_adminAddComment, hjy_adminUpdateComment, hjy_adminDeleteComment
 };

@@ -9,9 +9,13 @@
   }
 
   const hjy_context = hjy_canvas.getContext('2d');
-  const hjy_colors = ['77, 227, 255', '167, 125, 255', '255, 255, 255'];
-  const hjy_particleTotal = 72;
-  const hjy_linkDistance = 140;
+  // 配色沿用站点主色（豆瓣绿），保证与页面风格统一
+  const hjy_colors = ['0, 169, 79', '0, 112, 60', '120, 190, 150'];
+  const hjy_linkAlpha = 0.22;
+  const hjy_particleAlpha = 0.5;
+  const hjy_particleAlphaNear = 0.85;
+  const hjy_particleTotal = 56;
+  const hjy_linkDistance = 150;
   let hjy_width = 0;
   let hjy_height = 0;
   let hjy_particles = [];
@@ -60,7 +64,7 @@
         const hjy_dy = hjy_a.y - hjy_b.y;
         const hjy_distance = Math.sqrt(hjy_dx * hjy_dx + hjy_dy * hjy_dy);
         if (hjy_distance < hjy_linkDistance) {
-          const hjy_alpha = (1 - hjy_distance / hjy_linkDistance) * 0.16;
+          const hjy_alpha = (1 - hjy_distance / hjy_linkDistance) * hjy_linkAlpha;
           hjy_context.strokeStyle = `rgba(${hjy_a.color}, ${hjy_alpha})`;
           hjy_context.lineWidth = 0.8;
           hjy_context.beginPath();
@@ -75,7 +79,7 @@
   function hjy_drawParticles() {
     hjy_particles.forEach((hjy_particle) => {
       const hjy_mouseDistance = Math.hypot(hjy_particle.x - hjy_mouse.x, hjy_particle.y - hjy_mouse.y);
-      const hjy_alpha = hjy_mouseDistance < 150 ? 0.95 : 0.55;
+      const hjy_alpha = hjy_mouseDistance < 150 ? hjy_particleAlphaNear : hjy_particleAlpha;
       hjy_context.fillStyle = `rgba(${hjy_particle.color}, ${hjy_alpha})`;
       hjy_context.beginPath();
       hjy_context.arc(hjy_particle.x, hjy_particle.y, hjy_particle.r, 0, Math.PI * 2);
